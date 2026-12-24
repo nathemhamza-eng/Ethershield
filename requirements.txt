@@ -1,0 +1,4 @@
+# Dépendance externe requise.
+# Les modules hashlib, hmac, secrets, sqlite3 et tkinter font partie de la
+# bibliothèque standard Python et n'ont pas besoin d'être installés via pip.
+cryptography>=42.0
