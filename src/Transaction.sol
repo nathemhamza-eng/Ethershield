@@ -67,7 +67,7 @@ contract Transaction {
         _balances[msg.sender] = senderBalance - amount;
 
         // Interactions
-        (bool success, ) = to.call{value: amount}("");
+        (bool success,) = to.call{value: amount}("");
         if (!success) revert TransferFailed();
 
         emit Transferred(msg.sender, to, amount);
@@ -84,7 +84,7 @@ contract Transaction {
 
         _balances[msg.sender] = senderBalance - amount;
 
-        (bool success, ) = payable(msg.sender).call{value: amount}("");
+        (bool success,) = payable(msg.sender).call{value: amount}("");
         if (!success) revert TransferFailed();
 
         emit Withdrawn(msg.sender, amount);

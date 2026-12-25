@@ -13,7 +13,7 @@ contract VulnerableVault {
         require(bal > 0, "No balance");
 
         // VULNERABILITY: External call before state update
-        (bool sent, ) = msg.sender.call{value: bal}("");
+        (bool sent,) = msg.sender.call{value: bal}("");
         require(sent, "Failed to send Ether");
 
         balances[msg.sender] = 0;

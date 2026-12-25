@@ -1,0 +1,158 @@
+﻿'forge clean' running (wd: C:\Users\e10136898\Documents\Ethershield)
+'forge config --json' running
+'forge build --build-info --deny never --skip ./test/** ./script/** --force' running (wd: C:\Users\e10136898\Documents\Ethershield)
+slither : INFO:Detectors:
+At line:1 char:267
++ ... coding utf8; slither . --config-file slither.config.json 2>&1 | Out-F ...
++                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO:Detectors::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Detector: arbitrary-send-eth
+SecureSignatureVault.claim(address,uint256,uint256,bytes) (src/fixed/SecureSignatureVault.sol#36-49) sends eth to 
+arbitrary user
+	Dangerous calls:
+	- (ok,None) = to.call{value: amount}() (src/fixed/SecureSignatureVault.sol#45)
+VulnerableBounty.solve(string) (src/vulnerable/VulnerableBounty.sol#18-25) sends eth to arbitrary user
+	Dangerous calls:
+	- (ok,None) = msg.sender.call{value: address(this).balance}() (src/vulnerable/VulnerableBounty.sol#23)
+VulnerableSignatureVault.claim(address,uint256,bytes) (src/vulnerable/VulnerableSignatureVault.sol#24-30) sends eth to 
+arbitrary user
+	Dangerous calls:
+	- (ok,None) = to.call{value: amount}() (src/vulnerable/VulnerableSignatureVault.sol#28)
+VulnerableWallet.transferTo(address,uint256) (src/vulnerable/VulnerableWallet.sol#17-23) sends eth to arbitrary user
+	Dangerous calls:
+	- (ok,None) = to.call{value: amount}() (src/vulnerable/VulnerableWallet.sol#21)
+Reference: 
+https://github.com/crytic/slither/wiki/Detector-Documentation#functions-that-send-ether-to-arbitrary-destinations
+INFO:Detectors:
+Detector: reentrancy-eth
+Reentrancy in VulnerableAuction.bid() (src/vulnerable/VulnerableAuction.sol#13-23):
+	External calls:
+	- (ok,None) = highestBidder.call{value: highestBid}() (src/vulnerable/VulnerableAuction.sol#17)
+	State variables written after the call(s):
+	- highestBid = msg.value (src/vulnerable/VulnerableAuction.sol#22)
+	VulnerableAuction.highestBid (src/vulnerable/VulnerableAuction.sol#11) can be used in cross function reentrancies:
+	- VulnerableAuction.bid() (src/vulnerable/VulnerableAuction.sol#13-23)
+	- VulnerableAuction.highestBid (src/vulnerable/VulnerableAuction.sol#11)
+	- highestBidder = msg.sender (src/vulnerable/VulnerableAuction.sol#21)
+	VulnerableAuction.highestBidder (src/vulnerable/VulnerableAuction.sol#10) can be used in cross function reentrancies:
+	- VulnerableAuction.bid() (src/vulnerable/VulnerableAuction.sol#13-23)
+	- VulnerableAuction.highestBidder (src/vulnerable/VulnerableAuction.sol#10)
+Reentrancy in VulnerableVault.withdraw() (src/vulnerable/VulnerableVault.sol#11-20):
+	External calls:
+	- (sent,None) = msg.sender.call{value: bal}() (src/vulnerable/VulnerableVault.sol#16)
+	State variables written after the call(s):
+	- balances[msg.sender] = 0 (src/vulnerable/VulnerableVault.sol#19)
+	VulnerableVault.balances (src/vulnerable/VulnerableVault.sol#5) can be used in cross function reentrancies:
+	- VulnerableVault.balances (src/vulnerable/VulnerableVault.sol#5)
+	- VulnerableVault.deposit() (src/vulnerable/VulnerableVault.sol#7-9)
+	- VulnerableVault.withdraw() (src/vulnerable/VulnerableVault.sol#11-20)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-1
+INFO:Detectors:
+Detector: tx-origin
+VulnerableWallet.transferTo(address,uint256) (src/vulnerable/VulnerableWallet.sol#17-23) uses tx.origin for 
+authorization: require(bool,string)(tx.origin == owner,Not owner) (src/vulnerable/VulnerableWallet.sol#20)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#dangerous-usage-of-txorigin
+INFO:Detectors:
+Detector: missing-zero-check
+VulnerableGovernance.execute(address)._newAdmin (src/vulnerable/VulnerableGovernance.sol#25) lacks a zero-check on :
+		- treasuryTarget = _newAdmin (src/vulnerable/VulnerableGovernance.sol#28)
+VulnerableSignatureVault.constructor(address)._signer (src/vulnerable/VulnerableSignatureVault.sol#18) lacks a 
+zero-check on :
+		- signer = _signer (src/vulnerable/VulnerableSignatureVault.sol#19)
+VulnerableSignatureVault.claim(address,uint256,bytes).to (src/vulnerable/VulnerableSignatureVault.sol#24) lacks a 
+zero-check on :
+		- (ok,None) = to.call{value: amount}() (src/vulnerable/VulnerableSignatureVault.sol#28)
+VulnerableWallet.transferTo(address,uint256).to (src/vulnerable/VulnerableWallet.sol#17) lacks a zero-check on :
+		- (ok,None) = to.call{value: amount}() (src/vulnerable/VulnerableWallet.sol#21)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#missing-zero-address-validation
+INFO:Detectors:
+Detector: reentrancy-events
+Reentrancy in SecureSignatureVault.claim(address,uint256,uint256,bytes) (src/fixed/SecureSignatureVault.sol#36-49):
+	External calls:
+	- (ok,None) = to.call{value: amount}() (src/fixed/SecureSignatureVault.sol#45)
+	Event emitted after the call(s):
+	- Claimed(to,amount,nonce) (src/fixed/SecureSignatureVault.sol#48)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-4
+INFO:Detectors:
+Detector: timestamp
+SecureSignatureVault.claim(address,uint256,uint256,bytes) (src/fixed/SecureSignatureVault.sol#36-49) uses timestamp 
+for comparisons
+	Dangerous comparisons:
+	- block.timestamp > deadline (src/fixed/SecureSignatureVault.sol#38)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+INFO:Detectors:
+Detector: solc-version
+Version constraint ^0.8.13 contains known severe issues (https://solidity.readthedocs.io/en/latest/bugs.html)
+	- VerbatimInvalidDeduplication
+	- FullInlinerNonExpressionSplitArgumentEvaluationOrder
+	- MissingSideEffectsOnSelectorAccess
+	- StorageWriteRemovalBeforeConditionalTermination
+	- AbiReencodingHeadOverflowWithStaticArrayCleanup
+	- DirtyBytesArrayToStorage
+	- InlineAssemblyMemorySideEffects
+	- DataLocationChangeInInternalOverride
+	- NestedCalldataArrayAbiReencodingSizeValidation.
+It is used by:
+	- ^0.8.13 (src/Counter.sol#2)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#incorrect-versions-of-solidity
+INFO:Detectors:
+Detector: low-level-calls
+Low level call in Transaction.sendTransaction(address,uint256) (src/Transaction.sol#57-74):
+	- (success,None) = to.call{value: amount}() (src/Transaction.sol#70)
+Low level call in Transaction.withdraw(uint256) (src/Transaction.sol#77-91):
+	- (success,None) = address(msg.sender).call{value: amount}() (src/Transaction.sol#87)
+Low level call in ReentrancyAttacker.sweep() (src/attackers/ReentrancyAttacker.sol#32-36):
+	- (ok,None) = owner.call{value: address(this).balance}() (src/attackers/ReentrancyAttacker.sol#34)
+Low level call in SecureAuction.withdrawRefund() (src/fixed/SecureAuction.sol#36-45):
+	- (ok,None) = msg.sender.call{value: amount}() (src/fixed/SecureAuction.sol#41)
+Low level call in SecureBounty.reveal(string,bytes32) (src/fixed/SecureBounty.sol#41-54):
+	- (ok,None) = msg.sender.call{value: reward}() (src/fixed/SecureBounty.sol#51)
+Low level call in SecureSignatureVault.claim(address,uint256,uint256,bytes) (src/fixed/SecureSignatureVault.sol#36-49):
+	- (ok,None) = to.call{value: amount}() (src/fixed/SecureSignatureVault.sol#45)
+Low level call in SecureVault.withdraw() (src/fixed/SecureVault.sol#25-36):
+	- (sent,None) = msg.sender.call{value: bal}() (src/fixed/SecureVault.sol#32)
+Low level call in SecureWallet.transferTo(address,uint256) (src/fixed/SecureWallet.sol#19-23):
+	- (ok,None) = to.call{value: amount}() (src/fixed/SecureWallet.sol#21)
+Low level call in VulnerableAuction.bid() (src/vulnerable/VulnerableAuction.sol#13-23):
+	- (ok,None) = highestBidder.call{value: highestBid}() (src/vulnerable/VulnerableAuction.sol#17)
+Low level call in VulnerableBounty.solve(string) (src/vulnerable/VulnerableBounty.sol#18-25):
+	- (ok,None) = msg.sender.call{value: address(this).balance}() (src/vulnerable/VulnerableBounty.sol#23)
+Low level call in VulnerableSignatureVault.claim(address,uint256,bytes) 
+(src/vulnerable/VulnerableSignatureVault.sol#24-30):
+	- (ok,None) = to.call{value: amount}() (src/vulnerable/VulnerableSignatureVault.sol#28)
+Low level call in VulnerableVault.withdraw() (src/vulnerable/VulnerableVault.sol#11-20):
+	- (sent,None) = msg.sender.call{value: bal}() (src/vulnerable/VulnerableVault.sol#16)
+Low level call in VulnerableWallet.transferTo(address,uint256) (src/vulnerable/VulnerableWallet.sol#17-23):
+	- (ok,None) = to.call{value: amount}() (src/vulnerable/VulnerableWallet.sol#21)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#low-level-calls
+INFO:Detectors:
+Detector: missing-inheritance
+Transaction (src/Transaction.sol#8-104) should inherit from IVoteToken (src/vulnerable/VulnerableGovernance.sol#4-6)
+SecureVault (src/fixed/SecureVault.sol#11-37) should inherit from IEtherVault 
+(src/attackers/ReentrancyAttacker.sol#4-7)
+VulnerableVault (src/vulnerable/VulnerableVault.sol#4-21) should inherit from IEtherVault 
+(src/attackers/ReentrancyAttacker.sol#4-7)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#missing-inheritance
+INFO:Detectors:
+Detector: naming-convention
+Parameter VulnerableGovernance.execute(address)._newAdmin (src/vulnerable/VulnerableGovernance.sol#25) is not in 
+mixedCase
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#conformance-to-solidity-naming-conventions
+INFO:Detectors:
+Detector: constable-states
+MockERC20.decimals (src/Balance.sol#7) should be constant 
+MockERC20.name (src/Balance.sol#5) should be constant 
+MockERC20.symbol (src/Balance.sol#6) should be constant 
+VulnerableToken.name (src/vulnerable/VulnerableToken.sol#5) should be constant 
+Reference: 
+https://github.com/crytic/slither/wiki/Detector-Documentation#state-variables-that-could-be-declared-constant
+INFO:Detectors:
+Detector: immutable-states
+VulnerableGovernance.govToken (src/vulnerable/VulnerableGovernance.sol#9) should be immutable 
+VulnerableToken.owner (src/vulnerable/VulnerableToken.sol#6) should be immutable 
+VulnerableWallet.owner (src/vulnerable/VulnerableWallet.sol#9) should be immutable 
+Reference: 
+https://github.com/crytic/slither/wiki/Detector-Documentation#state-variables-that-could-be-declared-immutable
+INFO:Slither:. analyzed (57 contracts with 102 detectors), 38 result(s) found

@@ -59,7 +59,7 @@ contract TransactionTest is Test {
 
     function test_ReceiveDirectEthTransfer() public {
         vm.prank(alice);
-        (bool success, ) = address(txContract).call{value: 1.5 ether}("");
+        (bool success,) = address(txContract).call{value: 1.5 ether}("");
         assertTrue(success);
 
         assertEq(txContract.balanceOf(alice), 1.5 ether);
@@ -114,13 +114,7 @@ contract TransactionTest is Test {
         vm.startPrank(alice);
         txContract.deposit{value: 1 ether}();
 
-        vm.expectRevert(
-            abi.encodeWithSelector(
-                Transaction.InsufficientBalance.selector,
-                1 ether,
-                2 ether
-            )
-        );
+        vm.expectRevert(abi.encodeWithSelector(Transaction.InsufficientBalance.selector, 1 ether, 2 ether));
         txContract.sendTransaction(payable(bob), 2 ether);
         vm.stopPrank();
     }
@@ -147,13 +141,7 @@ contract TransactionTest is Test {
 
     function test_RevertWhen_WithdrawInsufficientBalance() public {
         vm.prank(alice);
-        vm.expectRevert(
-            abi.encodeWithSelector(
-                Transaction.InsufficientBalance.selector,
-                0,
-                1 ether
-            )
-        );
+        vm.expectRevert(abi.encodeWithSelector(Transaction.InsufficientBalance.selector, 0, 1 ether));
         txContract.withdraw(1 ether);
     }
 
@@ -186,7 +174,6 @@ contract TransactionTest is Test {
         vm.expectRevert(Transaction.NotOwner.selector);
         txContract.transferOwnership(bob);
     }
-
 
     function testFuzz_DepositAndTransfer(uint96 depositAmount, uint96 sendAmount) public {
         vm.assume(depositAmount > 0);
